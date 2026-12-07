@@ -27,8 +27,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt            # docling / marker are large; install only what you need
 sudo apt-get install tesseract-ocr         # (macOS: brew install tesseract) for OCR baselines and the router
 pytest tests                               # 9 metric unit tests should pass
-export ANTHROPIC_API_KEY=...               # only for the hosted VLM option (synthetic/approved data only!)
-```
+
 
 Use Python 3.11 on Windows. Python 3.15 and newer can trigger source builds for native dependencies (Pillow, tree-sitter, and pyclipper).
 
@@ -51,20 +50,8 @@ Install Ghostscript from https://ghostscript.com/releases/gsdnld.html and restar
 olmOCR (open VLM, needs an NVIDIA GPU, ~15 GB VRAM): follow its README, e.g. `pip install "olmocr[gpu]"`, then use `--tools vlm_olmocr`.
 Its CLI flags change between releases, so check `converters.vlm_olmocr_tool` against the version you install.
 
-## 2. Step-by-step (one week)
 
-| Day | Do | Command |
-|---|---|---|
-| 1 | Build the ground-truth set (20 pages: 10 digital, 10 scanned, with tables, lists, two-column layouts) | `python src/make_synthetic_data.py` |
-| 1 | Open 3–4 PDFs and reference `.md` files side by side. Understand what "correct" means. Run `pytest` | |
-| 2 | Run the baselines | `python src/run_baselines.py --tools pymupdf4llm docling marker tesseract ocrmypdf_pymupdf4llm` |
-| 3 | Score them, read the **worst pages' Markdown**, write down failure modes | `python src/evaluate.py` |
-| 4 | Run the VLM on all pages (to learn its ceiling) | `python src/run_baselines.py --tools vlm_claude` (or `vlm_olmocr`) |
-| 5 | Router + cascade; tune thresholds in `router.DEFAULT_CFG` using `results/routing.csv` | `python src/run_cascade.py --primary docling --secondary pymupdf4llm --secondary-ocr tesseract --vlm vlm_claude` |
-| 6 | Re-score everything, draft the recommendation | `python src/evaluate.py && python src/report.py` |
-| 7 | Edit `results/recommendation.md` to **one page**, present to mentor | |
-
-## 3. How it works
+## 2. How it works
 
 **Ground truth.** `make_synthetic_data.py` builds each page as a list of blocks (heading, paragraph, list, table) and renders it twice:
 a PDF (ReportLab) and the reference Markdown, so they always match. Page types: discharge summary, lab report (2 tables,
@@ -99,21 +86,21 @@ two independent engines disagree (CER > 0.10). `run_cascade.py` runs the cheap e
 pages, and bills the router and second engine honestly. It prints router **recall** (failed pages it caught) and **precision**.
 Tune thresholds for recall ≥ 0.9 first, then reduce the VLM share.
 
-## 4. What to deliver
+## 3. What to deliver
 
 1. `data/` ground-truth set + `src/` code (this repo).
 2. `results/summary.md` and `per_page.csv`, with all 8 metrics per tool for digital and scanned pages.
 3. One page (`results/recommendation.md`): best default tool per page type, the VLM rule with its measured recall/precision,
    cost per 1,000 pages for (a) best cheap tool, (b) VLM on everything, (c) cascade, failure modes with examples, remaining risks.
 
-## 5. Using real or public data instead
+## 4. Using real or public data instead
 
 Put PDFs in `data/pdfs/`, one page per file, and write `manifest.csv` (`page_id,kind,doc_type,layout,n_tables,n_key_fields`).
 Create references by running the best tool, then **correcting by hand** (never leave tool output uncorrected, or you
 measure agreement, not accuracy), and hand-write `keyfields/<page>.json` as `[["date","2024-05-01"], ["value","13.5 g/dL"], ...]`.
 Sources: public-domain forms, open-access journal PDFs, OmniDocBench pages. Do **not** send real patient data to a hosted VLM without approval.
 
-## 6. Troubleshooting
+## 5. Troubleshooting
 
 * `PyMuPDF4LLM` prints "Using Tesseract for OCR" on scanned pages: expected, it is part of its behaviour.
 * Docling/Marker first run downloads models (minutes). Use a GPU if you have one (`hw` is detected automatically).
