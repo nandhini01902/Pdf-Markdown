@@ -1,0 +1,8 @@
+{
+ "seconds": 17.09494071400013,
+ "cost_usd": 0.001662008124972235,
+ "hw": "gpu",
+ "error": null,
+ "tokens_out": 332,
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct"
+}

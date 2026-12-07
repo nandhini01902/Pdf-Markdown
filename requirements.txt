@@ -1,0 +1,21 @@
+# --- core (evaluation + synthetic data) ---
+pymupdf>=1.24
+pymupdf4llm
+jiwer
+rapidfuzz
+apted
+scipy
+numpy
+pandas
+tabulate
+pillow
+reportlab
+pytest
+pytesseract
+# --- baselines (heavy; install what you need) ---
+docling
+marker-pdf
+ocrmypdf
+# --- VLM options ---
+anthropic          # hosted VLM option
+# olmOCR: see README (needs a GPU; pip install "olmocr[gpu]")

@@ -1,0 +1,16 @@
+# Colab T4 install (Colab already ships torch, transformers, pandas, numpy, scipy, pillow)
+pymupdf>=1.24
+pymupdf4llm
+jiwer
+rapidfuzz
+apted
+tabulate
+reportlab
+pytest
+pytesseract
+docling
+marker-pdf
+ocrmypdf
+bitsandbytes
+accelerate
+qwen-vl-utils
